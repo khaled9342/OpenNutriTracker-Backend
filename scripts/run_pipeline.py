@@ -28,8 +28,8 @@ Examples:
     # data already downloaded+converted; just (re)build the DB:
     python run_pipeline.py --action schema import --db "$SUPABASE_DB_URL"
 
-    # BLS only, append to an existing FDC-loaded DB:
-    python run_pipeline.py --source bls --action convert import \
+    # BLS / Ciqual only, append to an existing FDC-loaded DB:
+    python run_pipeline.py --source bls ciqual --action convert import \
         --db "$SUPABASE_DB_URL"
 
 Notes
@@ -39,7 +39,7 @@ Notes
   import in a run truncates; later ones append.
 * schema + import need a connection string (--db or $SUPABASE_DB_URL),
   session pooler (port 5432). Requires: pip install psycopg2-binary
-  (and openpyxl for BLS convert).
+  (and openpyxl for BLS convert). Ciqual uses the public Dataverse API and XML export.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ ROOT = Path(__file__).resolve().parent          # scripts/
 REPO = ROOT.parent
 SCHEMA_SQL = REPO / "sql" / "schema.sql"
 
-# canonical source order (FDC before BLS: BLS needs FDC's nutrient table)
+# canonical source order (FDC first: it ships the shared nutrient table)
 SOURCE_ORDER = ["fdc", "bls", "ciqual"]
 ALL_ACTIONS = ["download", "convert", "schema", "import"]
 
