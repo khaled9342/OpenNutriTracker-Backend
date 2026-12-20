@@ -65,6 +65,97 @@ INFOODS_MAPPING = {
 # Conservative fallback for releases whose INFOODS tag is absent. Matching
 # is against the official French/English constituent label, not guessed units.
 LABEL_HINTS = {
+    1: {"energie reglement ue n 1169 2011", "energy regulation eu 1169 2011"},
+    2: {"glucides", "available carbohydrates"},
+    3: {"lipides", "total fat"},
+    4: {"proteines", "protein"},
+    5: {"sucres", "sugars"},
+    6: {"acides gras satures", "saturated fatty acids"},
+    7: {"fibres alimentaires", "dietary fibre", "dietary fiber"},
+    8: {"acides gras monoinsatures", "monounsaturated fatty acids"},
+    9: {"acides gras polyinsatures", "polyunsaturated fatty acids"},
+    10: {"acides gras trans", "trans fatty acids"},
+    11: {"cholesterol"},
+    12: {"sodium"},
+    13: {"potassium"},
+    14: {"magnesium"},
+    15: {"calcium"},
+    16: {"fer", "iron"},
+    17: {"zinc"},
+    18: {"phosphore", "phosphorus"},
+    19: {"activite vitaminique a en equivalent retinol", "vitamin a activity in retinol equivalents"},
+    20: {"vitamine c", "vitamin c"},
+    21: {"vitamine d", "vitamin d"},
+    22: {"vitamine b6"},
+    23: {"vitamine b12"},
+    24: {"vitamine b3", "niacine", "vitamin b3", "niacin"},
+}!/usr/bin/env python3
+"""Convert the official Anses-Ciqual 2025 XML export into OpenNutriTracker CSVs.
+
+Input is the official XML bundle (alim_*.xml, alim_grp_*.xml,
+compo_*.xml, const_*.xml). XML is used rather than the Excel workbook
+because it preserves the English food names and per-food/component source
+metadata. French names are stored as native food_translation rows.
+
+Only unambiguous matches to the app's 24 canonical nutrients are imported.
+Unknown, trace, censored ("<x"), and missing values stay absent/NULL; they
+are never converted to zero. Values are per 100 g edible portion.
+
+Dataset: Anses. 2025. Table de composition nutritionnelle des aliments
+Ciqual 2025. https://doi.org/10.57745/RDMHWY
+Licence Ouverte 2.0. Required attribution is included in food_source.csv.
+
+Usage:
+    python ciqual_to_ont_csv.py --source-dir ../source/ciqual --output ../out/ciqual
+
+Food IDs start at 40,000,000; food_nutrient IDs start at 50,000,000.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+FOOD_ID_BASE = 40_000_000
+NUTRIENT_ID_BASE = 50_000_000
+CATEGORY_ID_BASE = 40_000
+
+# INFOODS identifiers are preferred over display names. Deliberately omit
+# nutrients whose definition is not equivalent to the app's canonical one.
+INFOODS_MAPPING = {
+    1: {"ENERC_KCAL", "ENERC_KCAL_UE"},
+    2: {"CHOAVL", "CHOAVLDF"},
+    3: {"FAT"},
+    4: {"PROCNT"},
+    5: {"SUGAR"},
+    6: {"FASAT"},
+    7: {"FIBTG"},
+    8: {"FAMS"},
+    9: {"FAPU"},
+    10: {"FATRN"},
+    11: {"CHOL"},
+    12: {"NA"},
+    13: {"K"},
+    14: {"MG"},
+    15: {"CA"},
+    16: {"FE"},
+    17: {"ZN"},
+    18: {"P"},
+    19: {"VITA_RAE"},
+    20: {"VITC"},
+    21: {"VITD", "VITD2+VITD3"},
+    22: {"VITB6"},
+    23: {"VITB12"},
+    24: {"NIA"},
+}
+
+# Conservative fallback for releases whose INFOODS tag is absent. Matching
+# is against the official French/English constituent label, not guessed units.
+LABEL_HINTS = {
     1: ("energie, reglement ue", "energy, regulation eu"),
     2: ("glucides", "available carbohydrates"),
     3: ("lipides", "total fat"),
@@ -116,7 +207,8 @@ def records(path: Path, required: set[str]):
 def norm(text: str) -> str:
     import unicodedata
     text = unicodedata.normalize("NFKD", text.lower())
-    return " ".join("".join(c for c in text if not unicodedata.combining(c)).split())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
 
 def number(value: str | None) -> float | None:
     if value is None:
@@ -153,13 +245,13 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
     for row in records(const_xml, {"const_code"}):
         code = row["const_code"]
         infoods = row.get("code_INFOODS", "").strip().upper()
-        name = row.get("const_nom_fr", "") + " " + row.get("const_nom_eng", "")
+        names = (row.get("const_nom_fr", ""), row.get("const_nom_eng", ""))
         match = next((nid for nid, tags in INFOODS_MAPPING.items()
                       if infoods in tags), None)
         if match is None:
-            label = norm(name)
+            labels = {norm(name) for name in names if name}
             matches = [nid for nid, hints in LABEL_HINTS.items()
-                       if any(norm(h) in label for h in hints)]
+                       if labels.intersection(hints)]
             if len(matches) == 1:
                 match = matches[0]
         if match is not None:
