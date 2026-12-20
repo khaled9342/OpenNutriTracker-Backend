@@ -109,7 +109,7 @@ UNIT_FACTORS = {
 def constituent_unit(name: str) -> str:
     """Extract the unit from a Ciqual constituent label."""
     match = re.search(
-        r"\\(\\s*(kcal|kJ|g|mg|µg|μg|ug)\\s*/\\s*100\\s*g\\s*\\)",
+        r"\(\s*(kcal|kJ|g|mg|µg|μg|ug)\s*/\s*100\s*g\s*\)",
         name,
         re.IGNORECASE,
     )
@@ -202,26 +202,51 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
     sources_xml = find_file(source_dir, "sources_")
 
     const_map: dict[str, int] = {}
+    const_units: dict[str, str] = {}
     mapping_rows = []
     for row in records(const_xml, {"const_code"}):
         code = row["const_code"]
         infoods = row.get("code_INFOODS", "").strip().upper()
         names = (row.get("const_nom_fr", ""), row.get("const_nom_eng", ""))
-        match = next((nid for nid, tags in INFOODS_MAPPING.items()
-                      if infoods in tags), None)
+        match = next(
+            (nid for nid, tags in INFOODS_MAPPING.items() if infoods in tags),
+            None,
+        )
         if match is None:
             labels = {norm(name) for name in names if name}
-            matches = [nid for nid, hints in LABEL_HINTS.items()
-                       if labels.intersection(hints)]
+            matches = [
+                nid for nid, hints in LABEL_HINTS.items()
+                if labels.intersection(hints)
+            ]
             if len(matches) == 1:
                 match = matches[0]
+
         if match is not None:
+            source_unit = None
+            for name in names:
+                if not name:
+                    continue
+                try:
+                    source_unit = constituent_unit(name)
+                    break
+                except ValueError:
+                    pass
+            if source_unit is None:
+                raise ValueError(
+                    f"Missing unit for mapped Ciqual constituent {code}: {names!r}"
+                )
+
+            factor = conversion_factor(match, source_unit)
             if code in const_map:
                 raise ValueError(f"duplicate Ciqual constituent code: {code}")
+
             const_map[code] = match
+            const_units[code] = source_unit
             mapping_rows.append({
-                "source": "ciqual", "source_component_code": code,
-                "nutrient_id": match, "unit_factor": 1,
+                "source": "ciqual",
+                "source_component_code": code,
+                "nutrient_id": match,
+                "unit_factor": factor,
             })
 
     if not const_map:
@@ -299,6 +324,16 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
         amount = number(row.get("teneur"))
         if amount is None:
             continue
+
+        factor = conversion_factor(nutrient_id, const_units[row["const_code"].strip()])
+        amount *= factor
+        minimum = number(row.get("min"))
+        maximum = number(row.get("max"))
+        if minimum is not None:
+            minimum *= factor
+        if maximum is not None:
+            maximum *= factor
+
         pair = (food_id, nutrient_id)
         if pair in seen_pairs:
             raise ValueError(f"duplicate Ciqual food/nutrient pair: {pair}")
@@ -314,8 +349,9 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
             "id": next_id, "food_id": food_id, "nutrient_id": nutrient_id,
             "amount": round(amount, 6), "origin": "",
             "reference": provenance,
-            "data_points": "", "min": number(row.get("min")),
-            "max": number(row.get("max")),
+            "data_points": "",
+            "min": round(minimum, 6) if minimum is not None else None,
+            "max": round(maximum, 6) if maximum is not None else None,
         })
         next_id += 1
 
