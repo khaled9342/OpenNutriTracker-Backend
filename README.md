@@ -47,7 +47,7 @@ python3 run_pipeline.py --source fdc bls ciqual --action all --db "$SUPABASE_DB_
 ```
 
 It writes raw data to `./source`, converted CSVs to `./out/<source>`,
-creates the schema, then imports (FDC first, then BLS appended). Flags:
+creates the schema, then imports FDC first and appends the selected sources. Flags:
 `--branded` (add the ~2M FDC branded set), `--work-dir`, `--dry-run`.
 
 ## Manual pipeline (step by step)
