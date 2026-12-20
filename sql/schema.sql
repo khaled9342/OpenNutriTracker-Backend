@@ -8,7 +8,7 @@
 -- Load order for the generated CSVs (fdc_to_ont_csv.py,
 -- bls_to_ont_csv.py, indb_to_ont_csv.py):
 --   food_source, nutrient, nutrient_mapping, food_category, food,
---   food_nutrient, measure_unit, food_portion, market_acquisition,
+--   food_nutrient, measure_unit, food_portion, market_acquisition, food_category_translation,
 --   input_food, food_component, retention_factor, food_image,
 --   food_alias
 -- then: REFRESH MATERIALIZED VIEW food_summary;
@@ -17,7 +17,7 @@
 -- ---------- 1. Source registry ------------------------------
 
 create table if not exists food_source (
-    code          text primary key,          -- fdc_foundation | fdc_sr_legacy | bls
+    code          text primary key,          -- fdc_* | bls | indb | tbca | ciqual
     name          text not null,
     license_note  text
 );
@@ -53,7 +53,7 @@ create table if not exists nutrient (
 -- food_source.code: 'fdc' covers fdc_foundation / fdc_sr_legacy /
 -- fdc_survey, so there is deliberately no FK here.
 -- No FK on source_component_code either: it references FDC nutrient
--- ids, BLS component codes, INDB column names depending on source.
+-- ids, BLS component codes, INDB columns, TBCA columns, Ciqual const_code.
 create table if not exists nutrient_mapping (
     source                 text    not null,
     source_component_code  text    not null,
