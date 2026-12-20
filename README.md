@@ -81,7 +81,7 @@ python3 tbca/tbca_to_ont_csv.py --foods tbca_foods.csv \
     --nutrients tbca_nutrients_wide.csv --output out/tbca
 python3 shared/import_fdc.py --csv-dir out/tbca --append
 
-# 4. (optional) machine-translate every source's names into a language.
+# 5. (optional) machine-translate every source's names into a language.
 #    Reads the DB, writes out/<source>/food_translation_de.csv, then asks
 #    whether to write the rows back into food_translation.
 export DEEPL_API_KEY="your-key:fx"
@@ -122,6 +122,11 @@ All map to the 24 canonical nutrients and normalize units at import.
   romanized aliases extracted; fat unit conversions applied.
 - **`tbca/tbca_to_ont_csv.py`** — scraped TBCA CSVs. Groups → categories,
   scientific names → aliases.
+- **`ciqual/download_ciqual.py`** — downloads the current public Ciqual 2025 XML
+  files through the Recherche Data Gouv Dataverse API.
+- **`ciqual/ciqual_to_ont_csv.py`** — converts official XML into canonical CSVs;
+  preserves English base names, native French food/category translations,
+  scientific aliases, confidence metadata, and NULLs for missing/trace/censored values.
 
 ### Loading & utilities (`shared/`)
 - **`shared/import_fdc.py`** — psycopg2 bulk loader for any converted CSV
