@@ -131,7 +131,7 @@ def main() -> None:
         description="Download/convert/create/import food data in one command",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", nargs="+", choices=SOURCE_ORDER,
-                    default=SOURCE_ORDER, help="data sources (default: fdc bls)")
+                    default=SOURCE_ORDER, help="data sources (default: fdc bls ciqual)")
     ap.add_argument("--action", nargs="+", choices=ALL_ACTIONS + ["all"],
                     default=["all"], help="steps to run (default: all)")
     ap.add_argument("--db", default=os.environ.get("SUPABASE_DB_URL"),
