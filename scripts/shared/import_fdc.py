@@ -52,6 +52,7 @@ TABLES = [
     "food_category",
     "food",
     "food_translation",
+    "food_category_translation",
     "food_nutrient",
     "measure_unit",
     "food_portion",
