@@ -30,8 +30,8 @@ CATEGORY_ID_BASE = 40_000
 # INFOODS identifiers are preferred; only equivalent canonical definitions
 # are included. In particular, vitamin A is RAE (not retinol alone).
 INFOODS_MAPPING = {
-    1: {"ENERC_KCAL", "ENERC_KCAL_UE"},
-    2: {"CHOAVL", "CHOAVLDF"},
+    1: {"ENERC_KCAL"},
+    2: {"CHOAVL"},
     3: {"FAT"},
     4: {"PROCNT"},
     5: {"SUGAR"},
