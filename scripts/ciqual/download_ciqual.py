@@ -63,7 +63,7 @@ def main() -> None:
                 with zipfile.ZipFile(destination) as archive:
                     archive.extractall(target)
                 destination.unlink()
-        required = ("alim_", "alim_grp_", "compo_", "const_")
+        required = ("alim_", "alim_grp_", "compo_", "const_", "sources_")
         missing = [prefix for prefix in required
                    if not list(target.rglob(prefix + "*.xml"))]
         if missing:
