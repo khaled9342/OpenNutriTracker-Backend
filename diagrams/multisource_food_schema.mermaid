@@ -1,8 +1,8 @@
 erDiagram
     %% ==================================================
     %% Multi-source food schema: FDC (Foundation, SR Legacy,
-    %% FNDDS Survey, Branded) + BLS 4.0 + Anuvaad INDB + TBCA.
-    %% food.id ranges: FDC = fdc_id (<10M), BLS 10M+, INDB 20M+, TBCA 30M+
+    %% FNDDS Survey, Branded) + BLS 4.0 + Anuvaad INDB + TBCA + Anses-Ciqual 2025.
+    %% food.id ranges: FDC = fdc_id (<10M), BLS 10M+, INDB 20M+, TBCA 30M+, CIQUAL 40M+; CIQUAL food_nutrient 50M+
     %% Nullability: NN = NOT NULL, NULL = nullable
     %% "FUTURE:" tag = worth importing for planned features
     %% ==================================================
@@ -10,16 +10,16 @@ erDiagram
     %% ---------- CANONICAL CORE (source-agnostic) ----------
 
     food_source {
-        text code PK "NN - fdc_foundation | fdc_sr_legacy | fdc_survey | fdc_branded | bls | indb | tbca"
+        text code PK "NN - fdc_foundation | fdc_sr_legacy | fdc_survey | fdc_branded | bls | indb | tbca | ciqual"
         text name "NN - display name of the source database"
-        text license_note "NULL - CC0 (FDC), CC BY 4.0 (BLS, INDB), attribution (TBCA)"
+        text license_note "NULL - CC0 (FDC), CC BY 4.0 (BLS, INDB), Open Licence 2.0 (Ciqual), attribution (TBCA)"
     }
 
     food {
         bigint id PK "NN - surrogate key"
         text source FK "NN -> food_source"
         text source_code "NN - fdc_id | BLS code (C131000) | INDB code (ASC001); UNIQUE(source, source_code)"
-        text description "NN - full English name (all current sources ship one)"
+        text description "NN - full English name (Ciqual XML includes English names)"
         text short_title "NULL - concise display name (derived; curatable)"
         int food_category_id FK "NULL - set for FDC (1-28) and FNDDS/WWEIA (1002-9999)"
         date publication_date "NULL - FUTURE: data freshness"
@@ -33,8 +33,8 @@ erDiagram
     }
 
     nutrient_mapping {
-        text source PK "NN - import FAMILY: fdc | bls | indb (NO FK: 'fdc' covers all fdc_* sources)"
-        text source_component_code PK "NN - FDC '1008', BLS 'ENERCC', INDB 'carb_g'"
+        text source PK "NN - import FAMILY: fdc | bls | indb | tbca | ciqual (NO FK: 'fdc' covers all fdc_* sources)"
+        text source_component_code PK "NN - FDC '1008', BLS 'ENERCC', INDB 'carb_g', CIQUAL const_code"
         int nutrient_id FK "NN -> canonical nutrient"
         numeric unit_factor "NN default 1 - converts source unit to canonical"
     }
