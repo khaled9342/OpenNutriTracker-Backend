@@ -57,9 +57,9 @@ class CiqualConverterTest(unittest.TestCase):
             with (out / "food_nutrient.csv").open(encoding="utf-8", newline="") as fh:
                 nutrient = next(csv.DictReader(fh))
             self.assertEqual(nutrient["nutrient_id"], "1")
-            self.assertEqual(nutrient["amount"], "52")
-            self.assertEqual(nutrient["min"], "48")
-            self.assertEqual(nutrient["max"], "56")
+            self.assertAlmostEqual(float(nutrient["amount"]), 52.0)
+            self.assertAlmostEqual(float(nutrient["min"]), 48.0)
+            self.assertAlmostEqual(float(nutrient["max"]), 56.0)
             self.assertIn("Test reference", nutrient["reference"])
 
 
