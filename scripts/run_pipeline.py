@@ -9,6 +9,7 @@ Sources (--source, repeatable; default: fdc bls):
     fdc   USDA FoodData Central (foundation + sr_legacy + fndds; add
           --branded for the ~2M-food branded set)
     bls   Bundeslebensmittelschluessel 4.0 (CC BY 4.0)
+    ciqual Anses-Ciqual 2025 (Licence Ouverte 2.0)
 
 Actions (--action, repeatable; default: all):
     download   fetch + extract raw data into <work>/source
@@ -34,7 +35,7 @@ Examples:
 Notes
 -----
 * Import order matters: FDC ships the shared canonical `nutrient` table,
-  so when both are selected FDC is always imported before BLS. The first
+  so when both are selected FDC is always imported before the other sources. The first
   import in a run truncates; later ones append.
 * schema + import need a connection string (--db or $SUPABASE_DB_URL),
   session pooler (port 5432). Requires: pip install psycopg2-binary
@@ -54,7 +55,7 @@ REPO = ROOT.parent
 SCHEMA_SQL = REPO / "sql" / "schema.sql"
 
 # canonical source order (FDC before BLS: BLS needs FDC's nutrient table)
-SOURCE_ORDER = ["fdc", "bls"]
+SOURCE_ORDER = ["fdc", "bls", "ciqual"]
 ALL_ACTIONS = ["download", "convert", "schema", "import"]
 
 
@@ -81,6 +82,8 @@ def do_download(src: str, source_dir: Path, datasets: list[str] | None,
         run(cmd, dry)
     elif src == "bls":
         run(py(ROOT / "bls" / "download_bls.py", "--output", source_dir), dry)
+    elif src == "ciqual":
+        run(py(ROOT / "ciqual" / "download_ciqual.py", "--output", source_dir), dry)
 
 
 def do_convert(src: str, source_dir: Path, out_dir: Path, dry: bool) -> None:
@@ -90,6 +93,9 @@ def do_convert(src: str, source_dir: Path, out_dir: Path, dry: bool) -> None:
     elif src == "bls":
         run(py(ROOT / "bls" / "bls_to_ont_csv.py",
                "--source-dir", source_dir / "bls", "--output", out_dir), dry)
+    elif src == "ciqual":
+        run(py(ROOT / "ciqual" / "ciqual_to_ont_csv.py",
+               "--source-dir", source_dir / "ciqual", "--output", out_dir), dry)
 
 
 def do_schema(db: str, dry: bool) -> None:
