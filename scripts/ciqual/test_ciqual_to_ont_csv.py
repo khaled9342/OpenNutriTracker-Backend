@@ -29,9 +29,13 @@ class CiqualConverterTest(unittest.TestCase):
               <const><const_code>2</const_code><const_nom_fr>Protéines (g/100 g)</const_nom_fr>
                 <const_nom_eng>Protein</const_nom_eng><code_INFOODS>PROCNT</code_INFOODS></const>
             </root>""", encoding="utf-8")
-            (root / "sources_2025_11_03.xml").write_text("""<root>\n              <source><source_code>9</source_code><ref_citation>Test reference</ref_citation></source>\n            </root>""", encoding="utf-8")\n            (root / "compo_2025_11_03.xml").write_text("""<root>
+            (root / "sources_2025_11_03.xml").write_text("""<root>
+              <source><source_code>9</source_code><ref_citation>Test reference</ref_citation></source>
+            </root>""", encoding="utf-8")
+            (root / "compo_2025_11_03.xml").write_text("""<root>
               <compo><alim_code>100</alim_code><const_code>1</const_code>
-                <teneur>52</teneur><min>48</min><max>56</max><code_confiance>A</code_confiance><source_code>9</source_code></compo>
+                <teneur>52</teneur><min>48</min><max>56</max>
+                <code_confiance>A</code_confiance><source_code>9</source_code></compo>
               <compo><alim_code>100</alim_code><const_code>2</const_code>
                 <teneur>-</teneur><min>-</min><max>-</max><code_confiance></code_confiance></compo>
             </root>""", encoding="utf-8")
@@ -55,7 +59,8 @@ class CiqualConverterTest(unittest.TestCase):
             self.assertEqual(nutrient["nutrient_id"], "1")
             self.assertEqual(nutrient["amount"], "52")
             self.assertEqual(nutrient["min"], "48")
-            self.assertEqual(nutrient["max"], "56")\n            self.assertIn("Test reference", nutrient["reference"])
+            self.assertEqual(nutrient["max"], "56")
+            self.assertIn("Test reference", nutrient["reference"])
 
 
 if __name__ == "__main__":
