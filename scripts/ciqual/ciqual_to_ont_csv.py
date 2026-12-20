@@ -85,6 +85,60 @@ LABEL_HINTS = {
 }
 
 
+# Canonical units used by OpenNutriTracker.
+CANONICAL_UNITS = {
+    1: "KCAL",
+    2: "G", 3: "G", 4: "G", 5: "G",
+    6: "G", 7: "G", 8: "G", 9: "G", 10: "G",
+    11: "MG", 12: "MG", 13: "MG", 14: "MG",
+    15: "MG", 16: "MG", 17: "MG", 18: "MG",
+    19: "UG", 20: "MG", 21: "UG",
+    22: "MG", 23: "UG", 24: "MG",
+}
+
+# Conversion factors are indexed by source unit, then canonical unit.
+UNIT_FACTORS = {
+    "G": {"G": 1.0, "MG": 1000.0, "UG": 1000000.0},
+    "MG": {"G": 0.001, "MG": 1.0, "UG": 1000.0},
+    "UG": {"G": 0.000001, "MG": 0.001, "UG": 1.0},
+    "KCAL": {"KCAL": 1.0},
+    "KJ": {"KCAL": 1 / 4.184},
+}
+
+
+def constituent_unit(name: str) -> str:
+    """Extract the unit from a Ciqual constituent label."""
+    match = re.search(
+        r"\\(\\s*(kcal|kJ|g|mg|µg|μg|ug)\\s*/\\s*100\\s*g\\s*\\)",
+        name,
+        re.IGNORECASE,
+    )
+    if not match:
+        raise ValueError(f"Missing or unsupported Ciqual unit in label: {name!r}")
+
+    unit = match.group(1).lower()
+    return {
+        "kcal": "KCAL",
+        "kj": "KJ",
+        "g": "G",
+        "mg": "MG",
+        "µg": "UG",
+        "μg": "UG",
+        "ug": "UG",
+    }[unit]
+
+
+def conversion_factor(nutrient_id: int, source_unit: str) -> float:
+    canonical = CANONICAL_UNITS[nutrient_id]
+    try:
+        return UNIT_FACTORS[source_unit][canonical]
+    except KeyError:
+        raise ValueError(
+            f"Incompatible unit {source_unit} for nutrient {nutrient_id} "
+            f"(expected {canonical})"
+        ) from None
+
+
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].strip()
 
