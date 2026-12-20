@@ -36,7 +36,7 @@ CATEGORY_ID_BASE = 40_000
 # INFOODS identifiers are preferred over display names. Deliberately omit
 # nutrients whose definition is not equivalent to the app's canonical one.
 INFOODS_MAPPING = {
-    1: {"ENERC", "ENERC_KCAL", "ENERC_KCAL_UE"},
+    1: {"ENERC_KCAL", "ENERC_KCAL_UE"},
     2: {"CHOAVL", "CHOAVLDF"},
     3: {"FAT"},
     4: {"PROCNT"},
@@ -54,7 +54,7 @@ INFOODS_MAPPING = {
     16: {"FE"},
     17: {"ZN"},
     18: {"P"},
-    19: {"VITA_RAE", "VITA"},
+    19: {"VITA_RAE"},
     20: {"VITC"},
     21: {"VITD", "VITD2+VITD3"},
     22: {"VITB6"},
