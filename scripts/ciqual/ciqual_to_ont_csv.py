@@ -145,6 +145,7 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
     group_xml = find_file(source_dir, "alim_grp_")
     composition_xml = find_file(source_dir, "compo_")
     const_xml = find_file(source_dir, "const_")
+    sources_xml = find_file(source_dir, "sources_")
 
     const_map: dict[str, int] = {}
     mapping_rows = []
@@ -171,6 +172,11 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
 
     if not const_map:
         raise ValueError("No Ciqual constituents matched the canonical nutrients; refusing empty import")
+
+    source_refs = {
+        row["source_code"]: row.get("ref_citation", "").strip()
+        for row in records(sources_xml, {"source_code"})
+    }
 
     groups = {}
     for row in records(group_xml, {"alim_grp_code"}):
@@ -244,10 +250,16 @@ def convert(source_dir: Path, out_dir: Path) -> dict[str, int]:
             raise ValueError(f"duplicate Ciqual food/nutrient pair: {pair}")
         seen_pairs.add(pair)
         confidence = row.get("code_confiance", "").strip()
+        source_ref = source_refs.get(row.get("source_code", "").strip(), "")
+        provenance = "; ".join(part for part in (
+            "Anses Ciqual 2025",
+            f"confidence {confidence}" if confidence else "",
+            source_ref,
+        ) if part)
         nutrients.append({
             "id": next_id, "food_id": food_id, "nutrient_id": nutrient_id,
             "amount": round(amount, 6), "origin": "",
-            "reference": f"Anses Ciqual 2025; confidence {confidence}" if confidence else "Anses Ciqual 2025",
+            "reference": provenance,
             "data_points": "", "min": number(row.get("min")),
             "max": number(row.get("max")),
         })
