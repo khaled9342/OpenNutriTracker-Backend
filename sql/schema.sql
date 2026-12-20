@@ -1,7 +1,7 @@
 -- ============================================================
 -- Multi-source food schema for Supabase
 -- Matches multisource_food_schema.mermaid:
---   FDC (Foundation, SR Legacy, FNDDS Survey) + BLS 4.0 + INDB,
+--   FDC (Foundation, SR Legacy, FNDDS Survey) + BLS 4.0 + INDB + CIQUAL 2025,
 --   images, aliases, tags, i18n.
 -- Run with: supabase db push / psql "$SUPABASE_DB_URL" -f schema.sql
 --
@@ -49,7 +49,7 @@ create table if not exists nutrient (
 );
 
 -- Import-time mapping: source component code -> canonical nutrient.
--- `source` is the import FAMILY (fdc | bls | indb), NOT a
+-- `source` is the import FAMILY (fdc | bls | indb | tbca | ciqual), NOT a
 -- food_source.code: 'fdc' covers fdc_foundation / fdc_sr_legacy /
 -- fdc_survey, so there is deliberately no FK here.
 -- No FK on source_component_code either: it references FDC nutrient
